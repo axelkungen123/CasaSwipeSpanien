@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>Hemswipe Torreblanca</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: lätt, solig, praktisk – ett familjeverktyg, inte en mäklarsajt
+   IDEA: ett vykortsställ på strandpromenaden – ett vykort i taget
+   PICTURE: själva kortet med riktiga foton fyller skärmen
+   COLOUR and TYPE: kalkvitt, djupt Medelhavsblått, signalkorall; Outfit + Inter
+   LAYOUT: topprad, kortstapel, tre runda knappar, flikar för Sparade/Filter */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f7f8,#0b1a22);--card:light-dark(#fff,#12262f);--ink:light-dark(#0f2530,#e8f1f4);
+--mute:light-dark(#5b7480,#9bb4bf);--sea:light-dark(#0a6c8f,#4cc1e8);--line:light-dark(#dce6ea,#21404d);
+--yes:#1f9d6b;--no:#e0483e;--warn:light-dark(#a86400,#ffb547);--warnbg:light-dark(#fff2dc,#3a2a10);--okbg:light-dark(#dff5ea,#123528)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;
+padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button{font:inherit;color:inherit;cursor:pointer}
+.app{max-width:520px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;padding:10px 14px 14px}
+header{display:flex;align-items:center;gap:10px;padding:4px 2px 10px}
+h1{font:700 22px/1.05 Outfit,sans-serif;margin:0;flex:1}
+h1 small{display:block;font:500 13px Inter,sans-serif;color:var(--mute);margin-top:3px}
+.tabs{display:flex;gap:6px}
+.tab{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 13px;min-height:40px;font-size:14px;font-weight:600}
+.tab[aria-pressed=true]{background:var(--sea);color:#fff;border-color:var(--sea)}
+.tab .n{display:inline-block;margin-left:4px;font-size:12px;opacity:.85}
+.view{flex:1;display:flex;flex-direction:column;min-height:0}
+.view[hidden]{display:none}
+.deck{position:relative;flex:1;min-height:420px}
+.card{position:absolute;inset:0;background:var(--card);border-radius:22px;overflow:hidden;box-shadow:0 10px 30px rgb(0 40 60/.16);
+display:flex;flex-direction:column;touch-action:pan-y;user-select:none;will-change:transform}
+.card.back{transform:scale(.95) translateY(12px);filter:brightness(.97)}
+.photo{position:relative;flex:0 0 58%;background:#cfdde3 center/cover no-repeat}
+.photo img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.bars{position:absolute;top:10px;left:10px;right:10px;display:flex;gap:4px}
+.bars i{flex:1;height:3px;border-radius:2px;background:rgb(255 255 255/.45)}
+.bars i.on{background:#fff}
+.zone{position:absolute;top:0;bottom:0;width:40%;border:0;background:none}
+.zone.l{left:0}.zone.r{right:0}
+.badges{position:absolute;left:12px;bottom:12px;display:flex;gap:6px;flex-wrap:wrap;max-width:70%}
+.badge{padding:5px 10px;border-radius:999px;font-size:13px;font-weight:600;white-space:nowrap}
+.no{background:light-dark(#fde4e2,#3a1714);color:var(--no)}
+.ok{background:var(--okbg);color:var(--yes)}.check{background:var(--warnbg);color:var(--warn)}
+.src{position:absolute;right:12px;bottom:12px;background:rgb(0 0 0/.55);color:#fff;font-size:12px;padding:4px 9px;border-radius:999px}
+.stamp{position:absolute;top:40px;padding:6px 14px;border:3px solid;border-radius:10px;font:700 26px Outfit;opacity:0;transform:rotate(-12deg)}
+.stamp.y{left:18px;color:var(--yes)}.stamp.n{right:18px;color:var(--no);transform:rotate(12deg)}
+.info{padding:14px 16px 16px;overflow-y:auto;flex:1}
+.price{font:700 28px/1 Outfit,sans-serif;white-space:nowrap}
+.price span{font:500 15px Inter;color:var(--mute)}
+.title{font-weight:600;margin:6px 0 2px}
+.facts{display:flex;flex-wrap:wrap;gap:6px 14px;color:var(--mute);font-size:14px;margin:6px 0 10px}
+.facts b{color:var(--ink)}
+.period{font-size:14px;margin:0 0 10px;padding:8px 10px;border-radius:10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.chips span{border:1px solid var(--line);border-radius:999px;padding:3px 9px;font-size:13px}
+.desc{font-size:15px;margin:0 0 10px}
+.open{color:var(--sea);font-weight:600;font-size:15px}
+.actions{display:flex;justify-content:center;align-items:center;gap:22px;padding:14px 0 2px}
+.btn{width:64px;height:64px;border-radius:50%;border:0;background:var(--card);box-shadow:0 4px 14px rgb(0 40 60/.15);display:grid;place-items:center}
+.btn.sm{width:48px;height:48px}
+.btn svg{width:28px;height:28px}
+.btn:focus-visible,.tab:focus-visible,.zone:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
+.empty{flex:1;display:grid;place-items:center;text-align:center;color:var(--mute);padding:30px}
+.empty h2{font:700 24px Outfit;color:var(--ink);margin:0 0 6px}
+.list{overflow-y:auto;flex:1;display:grid;gap:10px;align-content:start}
+.row{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border-radius:14px;padding:8px;border:1px solid var(--line)}
+.row img{width:96px;height:72px;object-fit:cover;border-radius:10px;display:block}
+.row .t{font-weight:600;font-size:15px;line-height:1.3}
+.row .s{font-size:13px;color:var(--mute)}
+.row button{border:0;background:none;font-size:22px;width:44px;height:44px;color:var(--mute)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}
+.pill{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 14px;min-height:44px;font-weight:600;font-size:14px}
+.pill.primary{background:var(--sea);color:#fff;border-color:var(--sea)}
+.note{font-size:13px;color:var(--mute);margin:4px 0 10px}
+form.f{overflow-y:auto;flex:1;display:grid;gap:18px;align-content:start;background:var(--card);border-radius:18px;padding:18px;border:1px solid var(--line)}
+.f label,.f legend{font-weight:600;display:block;margin-bottom:6px}
+.f fieldset{border:0;padding:0;margin:0}
+.f input[type=range]{width:100%;accent-color:var(--sea);height:32px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts label{font-weight:400;display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:6px 12px;min-height:40px;margin:0}
+.opts input{accent-color:var(--sea);width:18px;height:18px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+@media (prefers-reduced-motion:reduce){.card{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <h1>Hemswipe Torreblanca<small id="sub">Långtidshyra · 3+ sovrum · max 4 000 €</small></h1>
+  <nav class="tabs">
+    <button class="tab" id="tSwipe" aria-pressed="true">Swipa</button>
+    <button class="tab" id="tSaved" aria-pressed="false">Sparade<span class="n" id="nSaved"></span></button>
+    <button class="tab" id="tFilter" aria-pressed="false" aria-label="Filter">Filter</button>
+  </nav>
+</header>
+
+<section class="view" id="vSwipe">
+  <div class="deck" id="deck"></div>
+  <div class="actions">
+    <button class="btn sm" id="bUndo" aria-label="Ångra senaste"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+    <button class="btn" id="bNo" aria-label="Nej tack"><svg viewBox="0 0 24 24" fill="none" stroke="#e0483e" stroke-width="2.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <button class="btn" id="bYes" aria-label="Spara"><svg viewBox="0 0 24 24" fill="#1f9d6b"><path d="M12 21s-7.5-4.6-9.6-9.3C1 8.4 3 4.5 6.8 4.5c2.2 0 3.6 1.2 5.2 3 1.6-1.8 3-3 5.2-3 3.8 0 5.8 3.9 4.4 7.2C19.5 16.4 12 21 12 21z"/></svg></button>
+    <button class="btn sm" id="bOpen" aria-label="Öppna annonsen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></button>
+  </div>
+</section>
+
+<section class="view" id="vSaved" hidden>
+  <div class="bar">
+    <button class="pill primary" id="bShare">Kopiera delningslänk</button>
+    <button class="pill" id="bCopy">Kopiera lista</button>
+    <button class="pill" id="bReset">Börja om</button>
+  </div>
+  <p class="note" id="sharedNote" hidden></p>
+  <div class="list" id="list"></div>
+</section>
+
+<section class="view" id="vFilter" hidden>
+  <form class="f" id="ff">
+    <div><label for="fMax">Maxhyra: <span id="fMaxV"></span></label><input type="range" id="fMax" min="1000" max="4000" step="100"></div>
+    <fieldset><legend>Sovrum</legend><div class="opts">
+      <label><input type="radio" name="beds" value="3">3 eller fler</label>
+      <label><input type="radio" name="beds" value="4">4 eller fler</label></div></fieldset>
+    <fieldset><legend>Läsår</legend><div class="opts">
+      <label><input type="radio" name="fit" value="all">Visa alla</label>
+      <label><input type="radio" name="fit" value="y26">Passar 2026/27</label>
+      <label><input type="radio" name="fit" value="y27">Trolig för 2027/28</label></div></fieldset>
+    <fieldset><legend>Område</legend><div class="opts" id="fAreas"></div></fieldset>
+    <fieldset><legend>Typ</legend><div class="opts" id="fTypes"></div></fieldset>
+    <p class="note">Annonserna hämtades 1 december 2026 från thinkSPAIN, enalquiler och Fotocasa. Kontrollera alltid pris och datum i originalannonsen.</p>
+  </form>
+</section>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const T=p=>'https://cdn.thinkwebcontent.com/property/'+p.replace('/x-','/s640x480/x-')+'.jpg';
+const E=p=>'https://images.enalquiler.com/viviendas/'+p+'_zm.jpg';
+const F=p=>'https://static.fotocasa.es/images/ads/'+p+'?rule=web_948x542';
+const TS=id=>'https://www.thinkspain.com/property-to-rent-long-term/'+id;
+const EA=s=>'https://www.enalquiler.com/alquiler_piso_fuengirola/'+s+'.html';
+const FC=(s,id)=>'https://www.fotocasa.es/es/alquiler/vivienda/'+s+'/'+id+'/d';
+
+// fit: ok = täcker sep–jun eller är långtidshyra · check = säsong/oklart, fråga
+const L=[
+{id:'ts9741706',src:'thinkSPAIN',url:TS(9741706),area:'Torreblanca',type:'Lägenhet',price:1550,beds:3,baths:2,m2:98,fit:'ok',period:'Sep 2026 – jun 2027',
+ title:'Strandnära lägenhet med havsutsikt',chips:['Havsutsikt','Hiss','Söderterrass 15 m²','Parkering +100 €'],
+ desc:'Fjärde våningen precis vid stranden i Torreblanca, nära tågstationen. Separat kök. Vatten och el ingår inte, och mäklararvodet är 10 % av hyran.',
+ imgs:['31007/9741706/20260403050434/w1400h1050/x-277520128','31007/9741706/20260403050433/w1400h1050/x-277520129','31007/9741706/20260403050432/w1400h1050/x-277520130','31007/9741706/20260403050433/w1400h1050/x-277520131','31007/9741706/20260403050432/w1400h1050/x-277520132','31007/9741706/20260403050432/w1400h1050/x-277520133','31007/9741706/20260403050433/w1400h1050/x-277520134','31007/9741706/20260403050432/w1400h1050/x-277520135'].map(T)},
+{id:'ts10214331',src:'thinkSPAIN',url:TS(10214331),area:'Torreblanca',type:'Takvåning',price:2250,beds:3,baths:2,m2:91,fit:'ok',period:'Långtid eller säsong',
+ title:'Nybyggd takvåning i inhägnat område',chips:['Nybyggt 2025','Inomhuspool','Gym','Takterrass','Garage + förråd','Möblerad'],
+ desc:'Två plan med solterrass på taket. Fem minuter med bil till stranden och Torreblanca station. Busshållplats L5 utanför. Priset är sänkt.',
+ imgs:['33201/10214331/20261113095628/w938h704/x-294421530','33201/10214331/20261113095629/w945h704/x-294421531','33201/10214331/20261113095629/w945h704/x-294421532','33201/10214331/20261113095629/w945h704/x-294421533','33201/10214331/20261113095629/w945h704/x-294421534','33201/10214331/20261113095629/w945h704/x-294421535','33201/10214331/20261113095628/w945h704/x-294421536','33201/10214331/20261113095629/w945h704/x-294421537'].map(T)},
+{id:'ts10102757',src:'thinkSPAIN',url:TS(10102757),area:'Los Boliches',type:'Radhus',price:1600,beds:4,baths:2,m2:110,fit:'ok',period:'Långtid',
+ title:'Radhus i tre plan nära feriaområdet',chips:['4 sovrum','Trädgård','Öppen spis','Takterrass','Möblerad'],
+ desc:'Uteplats vid entrén, vardagsrum med öppen spis och patio med förråd. Fyra sovrum på övervåningen. Cirka 500 meter till stranden, med lekplatser och vårdcentral nära.',
+ imgs:['27287/10102757/20261006074907/w1920h1440/x-291505994','27287/10102757/20261006074908/w1920h1440/x-291505995','27287/10102757/20261006074907/w1920h1440/x-291505996','27287/10102757/20261006074908/w1920h1440/x-291505997','27287/10102757/20261006074908/w1920h1440/x-291505998','27287/10102757/20261006074908/w1920h1440/x-291505999','27287/10102757/20261006074907/w1920h1440/x-291506000','27287/10102757/20261006074906/w1920h1440/x-291506001'].map(T)},
+{id:'ts9906863',src:'thinkSPAIN',url:TS(9906863),area:'Los Pacos',type:'Lägenhet',price:2500,beds:3,baths:2,m2:119,fit:'check',period:'Säsong från 1 september',
+ title:'Sunset Views – nybyggd med stor terrass',chips:['Nybyggt','Gym','Pool','Terrass 25 m²','Garage','Möblerad'],
+ desc:'Exklusivt nybygge i Los Pacos med master bedroom med eget badrum och walk-in closet. Separat tvättstuga. Annonseras för längre vistelser.',
+ imgs:['31066/9906863/20260617031421/w1920h1280/x-283646554','31066/9906863/20260622130740/w1920h1280/x-284031121','31066/9906863/20260617031421/w1920h1280/x-283646553','31066/9906863/20260617031421/w1920h1280/x-283646555','31066/9906863/20260617031420/w1920h1280/x-283646559','31066/9906863/20260617031421/w1920h1280/x-283646556','31066/9906863/20260617031420/w1920h1280/x-283646557','31066/9906863/20260617031419/w1920h1280/x-283646558'].map(T)},
+{id:'ts9929574',src:'thinkSPAIN',url:TS(9929574),area:'Los Pacos',type:'Takvåning',price:2000,beds:3,baths:2,m2:94,fit:'check',period:'Säsong, några månader',
+ title:'Översta våningen med utsikt',chips:['Pool','Garage','Inhägnat','Balkong med utsikt'],
+ desc:'Ljus lägenhet på översta våningen nära C-1-tåget till Málaga och flygplatsen. Skolor, butiker och busstation finns runt hörnet.',
+ imgs:['11484/9929574/20260910054003/w3413h1920/x-289113292','11484/9929574/20260910054006/w3413h1920/x-289113293','11484/9929574/20260910054006/w3413h1920/x-289113294','11484/9929574/20260910054008/w3413h1920/x-289113295','11484/9929574/20260910054007/w3413h1920/x-289113296','11484/9929574/20260910054006/w3413h1920/x-289113297','11484/9929574/20260910054006/w3413h1920/x-289113298','11484/9929574/20260910054006/w3413h1920/x-289113299'].map(T)},
+{id:'ts10109790',src:'thinkSPAIN',url:TS(10109790),area:'Los Pacos',type:'Lägenhet',price:1400,beds:3,baths:2,m2:96,fit:'check',period:'Säsong, flera månader',
+ title:'Puebla Lucía – markplan med stor patio',chips:['Stor privat terrass','Pool','Parkering (tillval)','Möblerad'],
+ desc:'Markplan i bostadsområdet Puebla Lucía, cirka 400 meter från stranden. Separat kök. Nära till motorvägen.',
+ imgs:['27287/10109790/20260926072252/w1122h1402/x-290642564','27287/10109790/20260926072250/w1122h1402/x-290642565','27287/10109790/20260926072250/w1122h1402/x-290642566','27287/10109790/20260926072251/w1122h1402/x-290642567','27287/10109790/20260926072251/w1122h1402/x-290642568','27287/10109790/20260926072251/w1086h1448/x-290642569','27287/10109790/20260926072253/w1086h1448/x-290642570','27287/10109790/20260926072253/w1086h1448/x-290642571'].map(T)},
+{id:'ts6886563',src:'thinkSPAIN',url:TS(6886563),area:'Los Boliches',type:'Lägenhet',price:1500,beds:3,baths:2,m2:145,fit:'check',period:'Vinter- eller sommarsäsong',
+ title:'Stor lägenhet vid El Corte Inglés',chips:['Pool','Luftkonditionering','Möblerad','Nära tåg'],
+ desc:'Annonsen säger uttryckligen att bostaden inte hyrs ut som permanent boende. Fullt utrustad och med eftermiddagssol. Ett par minuters promenad till stranden.',
+ imgs:['17360/6886563/20261003071216/w640h480/x-291345082','17360/6886563/20261003071217/w640h480/x-291345083','17360/6886563/20261003071216/w640h427/x-291345084','17360/6886563/20261003071215/w640h427/x-291345085','17360/6886563/20261003071219/w1448h1086/x-291345086','17360/6886563/20261003071221/w1448h1086/x-291345087','17360/6886563/20261003071220/w1448h1086/x-291345088','17360/6886563/20261003071221/w1448h1086/x-291345089'].map(T)},
+{id:'ts6886547',src:'thinkSPAIN',url:TS(6886547),area:'Los Boliches',type:'Lägenhet',price:1500,beds:3,baths:2,m2:108,fit:'check',period:'Vinter- eller sommarsäsong',
+ title:'Detelina – 200 m till stranden',chips:['Pool','Trädgård','Stor terrass','Parkering (tillval)'],
+ desc:'Mitt i Los Boliches, nära saluhallen, buss och tåg. Kök med tvättstuga och en stor terrass.',
+ imgs:['17360/6886547/20220601103844/w1200h900/x-189419332','17360/6886547/20220601103843/w1200h801/x-189419342','17360/6886547/20220601103843/w1200h801/x-189419343','17360/6886547/20220601103844/w1200h801/x-189419344','17360/6886547/20220601103843/w1200h801/x-189419345','17360/6886547/20220601103843/w1200h801/x-189419346','17360/6886547/20220601103843/w1200h801/x-189419347','17360/6886547/20220601103844/w1200h802/x-189419348'].map(T)},
+{id:'ts8624224',src:'thinkSPAIN',url:TS(8624224),area:'Los Boliches',type:'Lägenhet',price:1370,beds:3,baths:1,m2:75,fit:'check',period:'Säsong, minst 2 månader',
+ title:'Havsutsikt från sjätte våningen',chips:['Havsutsikt','Hiss','Luftkonditionering'],
+ desc:'Annonseras som säsongsuthyrning och inte långtid. Terrassen vetter mot sydväst och det är några meter till stranden.',
+ imgs:['17360/8624224/20250415013838/w1920h1440/x-251613402','17360/8624224/20250415013837/w1920h1440/x-251613403','17360/8624224/20250415013838/w1920h1440/x-251613404','17360/8624224/20250415013838/w1920h1440/x-251613405','17360/8624224/20250415013837/w1920h1440/x-251613406','17360/8624224/20250415013838/w1920h1440/x-251613407','17360/8624224/20250415013834/w1440h1920/x-251613408','17360/8624224/20250415013833/w1440h1920/x-251613409'].map(T)},
+
+{id:'el7172677',src:'enalquiler',url:EA('piso-en-calle-pensamiento-54-torreblanca-del-sol-fuengirola_7172677'),area:'Torreblanca',type:'Lägenhet',price:1600,beds:3,baths:2,m2:80,fit:'ok',period:'12 mån kontrakt, ledig 15 jan 2027',
+ title:'Nybyggd i Torreblanca del Sol',chips:['Nybyggt 2026','3 pooler','Gym + bastu','Garage + förråd','Möblerad'],
+ desc:'Calle Pensamiento 54, med terrass mot väster. Gratis shuttlebuss mellan övre och nedre Torreblanca två minuter bort.',
+ imgs:['219/540/7172677-219540222','219/540/7172677-219540224','219/540/7172677-219540225','219/540/7172677-219540228','219/540/7172677-219540229','219/540/7172677-219540232','219/540/7172677-219540233','219/540/7172677-219540234'].map(E)},
+{id:'el7157729',src:'enalquiler',url:EA('alquiler-piso-ascensor-torreblanca-del-sol_7157729'),area:'Torreblanca',type:'Lägenhet',price:1900,beds:3,baths:2,m2:121,fit:'ok',period:'Långtid',
+ title:'Rymlig lägenhet i bevakat område',chips:['Omöblerad','2 täckta terrasser','2 pooler','Garage','24 h-bevakning'],
+ desc:'Vetter mot sydost med utsikt över trädgårdar och pooler. Huvudsovrummet har eget badrum. Intern transport i området för de boende.',
+ imgs:['218/974/7157729-218974783','218/974/7157729-218974784','218/974/7157729-218974785','219/032/7157729-219032928','219/032/7157729-219032930','219/032/7157729-219032932','219/032/7157729-219032934','219/032/7157729-219032936'].map(E)},
+{id:'el7162417',src:'enalquiler',url:EA('alquiler-piso-piscina-torreblanca-del-sol_7162417'),area:'Torreblanca',type:'Lägenhet',price:2600,beds:3,baths:2,m2:102,fit:'check',period:'Ej angivet – fråga',
+ title:'Lägenhet med pool och trädgård',chips:['Pool','Trädgård','Utrustat kök'],
+ desc:'Annonsen har nästan ingen beskrivning. Fråga mäklaren om hyresperiod och vad som ingår.',
+ imgs:['219/166/7162417-219166886','219/166/7162417-219166887','219/166/7162417-219166888','219/166/7162417-219166889','219/166/7162417-219166890','219/166/7162417-219166891'].map(E)},
+{id:'el7129017',src:'enalquiler',url:EA('piso-en-el-higueron-fuengirola_7129017'),area:'El Higuerón',type:'Lägenhet',price:3150,beds:3,baths:2,m2:130,fit:'check',period:'Ej angivet – fråga',
+ title:'Valley Collection i El Higuerón Resort',chips:['Jacuzzi','2 garageplatser + elbilsladdning','Förråd','Gym & spa i resorten','Möblerad'],
+ desc:'Nybyggt med terrasser runt hela lägenheten. Resorten har femstjärnigt hotell, beach club och gratis buss som stannar utanför.',
+ imgs:['217/629/7129017-217629506','218/950/7129017-218950097','218/950/7129017-218950099','218/950/7129017-218950108','218/950/7129017-218950110','218/950/7129017-218950112','218/950/7129017-218950115','218/950/7129017-218950116'].map(E)},
+{id:'el7167044',src:'enalquiler',url:EA('piso-en-avenida-fuengirola-10-el-higueron-fuengirola_7167044'),area:'El Higuerón',type:'Lägenhet',price:3200,beds:3,baths:2,m2:218,fit:'check',period:'Tillfälligt kontrakt (3–7 mån: 4 000 €)',
+ title:'218 m² med stor privat trädgård',chips:['Privat trädgård','Pool','Möblerad','Parkering'],
+ desc:'Ligger i Higuerón Resort. Kontraktet är tillfälligt och följer civilrätten i stället för hyreslagen. Två månaders deposition och förvaltningsavgift betalas av hyresgästen.',
+ imgs:['219/332/7167044-219332675','219/336/7167044-219336603','219/336/7167044-219336604','219/336/7167044-219336616','219/336/7167044-219336618','219/336/7167044-219336620','219/336/7167044-219336631','219/336/7167044-219336632'].map(E)},
+{id:'el6894872',src:'enalquiler',url:EA('alquiler-piso-amueblado-garaje-las-gaviotas_6894872'),area:'Los Boliches',type:'Loft',price:1300,beds:3,baths:2,m2:90,fit:'check',period:'Tillfällig uthyrning – fråga om pris',
+ title:'Designad loft 100 m från strandpromenaden',chips:['Parkering','Möblerad','Inhägnat'],
+ desc:'Lugn loft i ett privat område. Nära tåg och buss. Priset varierar, så fråga efter aktuellt pris.',
+ imgs:['209/627/6894872-209627546','209/627/6894872-209627547','209/627/6894872-209627548','209/627/6894872-209627549','209/627/6894872-209627550','209/627/6894872-209627551','209/627/6894872-209627552','209/627/6894872-209627553'].map(E)},
+
+{id:'fc190670981',src:'Fotocasa',url:FC('fuengirola/parking-terraza-piscina-amueblado',190670981),area:'Torreblanca',type:'Radhus',price:1600,beds:4,baths:3,m2:200,fit:'ok',period:'Långtid',
+ title:'Radhus i fyra plan med garage för 3 bilar',chips:['200 m²','Solarium på taket','Pool','Garage','Möblerad','Inga husdjur'],
+ desc:'Eugenia de Montijo i Torreblanca del Sol. Stort vardagsrum, separat kök med patio och takterrass.',
+ imgs:['8bf44c3d-6ee5-4dc6-883e-096379427b92','a103c5ba-53ec-484c-ada7-7c02652b72f4','838ee138-29f1-4c68-a1bf-e1f3c2f36943','b4a767c1-d994-4e31-95c3-2e99186edcf6','9e8e90f0-b985-4b6f-9c07-dea702528ec6','5ebfa1a4-7e91-4065-af81-7f6d826f1c36','2e81d4f6-0651-428f-9f72-2252235c5402','ecb65107-eb67-4407-ba72-b191375c9c86'].map(F)},
+{id:'fc191536805',src:'Fotocasa',url:FC('fuengirola/aire-acondicionado-calefaccion-terraza-ascensor-amueblado',191536805),area:'Torreblanca',type:'Duplex',price:1500,beds:3,baths:2,m2:116,fit:'ok',period:'11 mån, förnybart – ledig nu',
+ title:'Duplex med öppen spis och stor terrass',chips:['Öppen spis','Stor terrass','Hiss','Möblerad'],
+ desc:'Calle Madreselva i Torreblanca del Sol. Kontraktet löper på 11 månader och kan förnyas. Lägenheten är ledig från december.',
+ imgs:['1abac716-8c51-4d1c-9c88-c62878ecf2f1','0a416cfb-5173-49c6-8099-ecf5677a40da','21feb966-9d00-4551-89fa-81c886861697','d37b9fdc-984d-4565-a59f-33a9b79c4f24','7f3e8a1e-d6d5-4306-9501-26f699a9dea7','0b8dffd8-a75c-4038-bf4e-46c6d9450beb','1987bfde-4f58-4881-97a0-760a6ab35275','20951a08-d931-4d35-ab8d-5eee012ba774'].map(F)},
+{id:'fc191137213',src:'Fotocasa',url:FC('fuengirola/aire-acondicionado-parking-terraza-trastero-zona-comunitaria-ascensor-amueblado-piscina',191137213),area:'Torreblanca',type:'Lägenhet',price:1600,beds:3,baths:2,m2:83,fit:'check',period:'Ej angivet – fråga',
+ title:'Calle Tucán – pool och lekpark',chips:['Pool','Lekpark','Garage + förråd','Möblerad'],
+ desc:'Familjevänligt område mellan Torreblanca och Carvajal. Första våningen med terrass.',
+ imgs:['dc806538-d4da-4919-bd43-ad6c4b512870','6daa3d41-9c1f-4d4e-ad7e-8a1bd928f256','75859628-b371-4e73-9acc-c3b79b731430','c0d4b8b3-18be-47ad-ab7e-88cb384fe211','ce7f577a-947b-47b0-95af-dca94aa6a7d9','114b2649-da29-444c-97d0-3e348ce6a0ac','89550ea4-15b7-46f3-9db9-a9d58936876b','081280d1-565b-4aae-a59c-a86ec0cfd996'].map(F)},
+{id:'fc191351004',src:'Fotocasa',url:FC('fuengirola/terraza-ascensor-amueblado',191351004),area:'Torreblanca',type:'Lägenhet',price:1600,beds:4,baths:2,m2:130,fit:'check',period:'Säsong nov – jun',
+ title:'4 sovrum med pool',chips:['4 sovrum','Pool','Terrass','Möblerad'],
+ desc:'Camino del Antiguo Ferrocarril i Torreblanca del Sol. Fullt utrustad.',
+ imgs:['54a16059-fb23-4383-ad16-4ebde53ea7ee','9c15f503-2aab-4c79-aa41-87aa368ff63f','441da21e-f3ad-4561-abee-91bd9a615278','3d1bef3d-f78b-4ac0-942e-3112ddb6d0ec','91c5dd42-15eb-4ccf-bd91-722329257411','c5c7d8bb-e938-4fa9-95d9-aa7da5e5c1d2','7259fd02-c5be-42ee-8ac4-101129c6fc24','8c6d064d-6f96-48c9-8372-ed5694c8845c'].map(F)},
+{id:'fc178909863',src:'Fotocasa',url:FC('fuengirola/aire-acondicionado-ascensor-amueblado',178909863),area:'Los Boliches',type:'Lägenhet',price:1500,beds:3,baths:3,m2:142,fit:'ok',period:'15 sep – 30 jun',
+ title:'Första raden mellan Los Boliches och Torreblanca',chips:['Havsutsikt','2 terrasser','Parkering','Möblerad'],
+ desc:'Huvudsovrummet har egen terrass. Uthyrs bara hela månader. Vatten och el ingår inte.',
+ imgs:['f31b3686-22ce-4e2a-afdb-adc917197274','2bd75b5e-aa8c-4451-976d-64fd20a3bc04','f9b5e663-28e5-4032-9a02-48b70a4adb3a','62afe0dc-4c92-4891-90c9-1e9721f4d567','edfc330c-81ca-47ee-ba56-25b29757481d','d0b577d7-829c-4093-898b-9eb6ab81d63c','32e6f52e-6ecd-472b-bab5-1137a97780f9','4a560077-736a-4768-bf24-cd4b6138f569'].map(F)},
+{id:'fc187876477',src:'Fotocasa',url:FC('fuengirola/aire-acondicionado-calefaccion-terraza-ascensor-amueblado-piscina',187876477),area:'Carvajal',type:'Lägenhet',price:2300,beds:3,baths:2,m2:96,fit:'ok',period:'Vintersäsong sep – jun',
+ title:'Första raden med stor havsterrass',chips:['Havsutsikt','Pool','Hiss','Möblerad'],
+ desc:'Fjärde våningen med terrass mot sydväst. Två dubbelrum och ett enkelrum, alla med garderober.',
+ imgs:['3d4065f0-1cf9-4ff4-9128-e30eef8cd18f','3938ec94-3fec-4aee-8bfe-78da9e54021e','cb9295c0-6e68-4568-bc57-9b3aa18ac44a','b510afac-f0a0-487d-bf45-75d310f6dbf1','a2371073-6dcd-4737-8113-b310872fcdf5','5ad36b8d-9c70-48b0-8f77-b6e2a8f0724c','648b5084-98b3-4a33-a898-d6bb7c89bf22','b8ede4cb-c250-4439-813f-3d909a002b1d'].map(F)},
+{id:'fc190963142',src:'Fotocasa',url:FC('fuengirola/trastero-ascensor',190963142),area:'Carvajal',type:'Lägenhet',price:2200,beds:3,baths:2,m2:114,fit:'ok',period:'Långtid',
+ title:'Edificio Al Mar – första raden',chips:['Havsutsikt','Förråd','Hiss'],
+ desc:'Paseo Marítimo 116. Stora dubbelrum och en terrass med öppen utsikt över Medelhavet.',
+ imgs:['9b390a54-3b6e-4eab-a54d-473e1b7d99be','79504808-52d7-44b5-bd53-68e4239ebdcc','e5e94594-f32d-4853-b310-cc8f10a44234','83b934dc-bf25-4bfe-89f4-1c07d56ea0de','0b467f4c-9593-470f-acdf-1d3498f01007','31e03e47-02ad-443f-9506-5588b773582f','782812de-0f2f-4067-a18b-a36e505eaacf','ecb2dd2b-5b86-4a30-abfc-548251a25e78'].map(F)},
+{id:'fc191509240',src:'Fotocasa',url:FC('fuengirola/aire-acondicionado-calefaccion-parking-terraza-zona-comunitaria-ascensor-amueblado-television-se-aceptan-mascotas-internet-piscina',191509240),area:'Carvajal',type:'Lägenhet',price:1600,beds:3,baths:2,m2:110,fit:'check',period:'Korta perioder – pris efter säsong',
+ title:'Renoverad nära Torreblanca station',chips:['Pool','Wifi','Litet husdjur ok','Parkering (tillval)'],
+ desc:'Modern inredning med terrass och utsikt. Ett sovrum har eget badrum. Några steg till stranden.',
+ imgs:['2f8885f0-3c1b-4432-afd1-c2e2165cc8fe','bdf68dde-5b39-43f4-b0f3-d64623f66d7a','941f666a-2834-4f18-b282-e13cb2fc578b','03a9268f-3cff-442f-af83-46c2426a0b30','f1b7ea32-3bf1-499a-b367-a374d651c06a','dc38abd1-8079-461b-ae1c-31ec310e3a7f','de91ee92-a0cd-4845-804e-d95b6eb15197','95337cc5-0a6a-422f-9d46-43453d4051e3'].map(F)},
+{id:'fc190285630',src:'Fotocasa',url:FC('fuengirola/aire-acondicionado-parking-terraza-ascensor-patio-amueblado-television-internet',190285630),area:'Carvajal',type:'Lägenhet',price:1600,beds:3,baths:2,m2:100,fit:'check',period:'Kort säsong – fråga',
+ title:'Första raden med patio och havsterrass',chips:['Havsutsikt','Patio','Parkering','Möblerad'],
+ desc:'Stort vardagsrum med terrass mot havet. Huvudsovrum med eget badrum och ett barnrum med två sängar.',
+ imgs:['e8ab4f7e-bc16-4010-81af-11a4c0875356','79f2748d-fae4-47b1-a422-82e9beb67503','b14cd41d-2c95-4a95-bae2-2583f7b43c00','e1477f5c-92c8-41ea-952f-093d63283aa6','b0e0b0d4-2366-47f0-af16-d02d9b2ee7dc','8077f88a-ba07-4823-8564-3450b7a323c4','2ce50b72-0c25-4dc5-8ee7-a80c9964753c','1f8f20ab-de5d-42da-b23d-00807ac31291'].map(F)},
+{id:'fc190708270',src:'Fotocasa',url:FC('fuengirola/aire-acondicionado-calefaccion-jardin-terraza-ascensor-amueblado-piscina',190708270),area:'Los Pacos',type:'Takvåning',price:2290,beds:4,baths:4,m2:138,fit:'ok',period:'Långtid',
+ title:'Takvåningsduplex med 4 sovrum',chips:['4 sovrum','2 badrum en suite','Terrass','Pool','Möblerad'],
+ desc:'Avenida Finlandia. Separat kök och vardagsrum med terrass. Du behöver visa inkomst. Texten nämner 2 490 € men annonsen säger 2 290 €.',
+ imgs:['ed2b0439-5801-469b-8ec2-abed102c8386','4a7172b9-1a1c-40f7-99ea-5fb985d9c906','a3673113-267d-42ad-81ed-7df0d4d65a3f','9f4e0ca4-7ae6-4c89-86d2-fe471e7d84cb','77e7abf4-e3df-469a-9e24-7519b200e19d','419415fa-5aef-4a9e-8edf-81d6d9224ca3','bfdd54cc-0bdb-4af4-9db5-857a4de4ebda','27710331-2957-4a63-9d73-fcbcbfd280b7'].map(F)},
+{id:'fc191322912',src:'Fotocasa',url:FC('fuengirola/aire-acondicionado-calefaccion-parking-jardin-terraza-ascensor-piscina',191322912),area:'Los Pacos',type:'Takvåning',price:1900,beds:3,baths:3,m2:171,fit:'ok',period:'Långtid',
+ title:'Takvåningsduplex med två terrasser',chips:['171 m²','2 terrasser','Pool','Gym','2 garageplatser'],
+ desc:'Stor duplex på översta våningen i Los Pacos med pool och gym i området.',
+ imgs:['e852d50f-3284-427e-87b8-bc3f7eab8dc2','114e6e8b-7631-4efe-95b8-c56b0a040688','3684cde0-6658-4e25-a6c3-3de21a112a3b','fbdef67e-c200-4b97-929d-f3601a550183','c5e01d48-6eba-42fb-9413-4711b47de489','bf4f9a0a-7c9c-4861-a531-caa0198c8aa3','16da0b1d-73d6-477d-a9c8-55e7a4fb3267','5e7c15b3-d0cc-44c8-accb-47de18f74ceb'].map(F)},
+{id:'fc190173621',src:'Fotocasa',url:FC('fuengirola/aire-acondicionado-parking-jardin-trastero-ascensor-patio-piscina-amueblado',190173621),area:'Los Pacos',type:'Takvåning',price:2050,beds:3,baths:2,m2:169,fit:'ok',period:'Långtid från 15 september',
+ title:'Takvåningsduplex – 3 dubbelrum',chips:['169 m²','Pool','Trädgård','Garage + förråd','Möblerad'],
+ desc:'Calle Alcalá Galiano 108. Tre dubbelrum, två badrum och separat kök.',
+ imgs:['039c128f-e8b0-4f06-9b12-a2adb13b8e84','bd5f25f9-c493-409b-8a95-e51957310933','a8374ca7-231f-46c7-85ca-4eb5e3f5c3c6','36ce6131-3f0b-4e35-af41-ab9c96165cf9','ce395435-a73a-4af4-b540-40dcb5159b07','07887293-b84e-46d0-b6d1-77ebe436eb0d','6894441e-7b82-4cb2-962c-f9a8300cd81d','332fab94-4968-4880-8bfa-c4186dddc309'].map(F)},
+{id:'fc190568049',src:'Fotocasa',url:FC('fuengirola/aire-acondicionado-calefaccion-parking-terraza-trastero-ascensor-piscina-amueblado-television-internet-piscina',190568049),area:'El Higuerón',type:'Lägenhet',price:2700,beds:3,baths:2,m2:127,fit:'ok',period:'Långtid',
+ title:'Lyx i Reserva del Higuerón',chips:['Havsutsikt','Söderläge','Pool','Garage + förråd','Möblerad'],
+ desc:'Öppen planlösning med designkök. Huvudsovrummet har eget badrum. Hyrs ut av privatperson.',
+ imgs:['a7370954-00a3-471c-87d0-c98ce4f7e47a','b3adcdb9-ea45-49f0-a214-ecee3f6b5b84','fc147274-de4a-4e93-92e7-d457c244c500','050ab3c8-78bd-433a-b80f-751e53dfec53','0cca84f6-cad2-4006-a4ad-6397d65d5e12','520d4647-8520-46a1-8640-6e147a32b19c','526ec93d-89d0-4c33-b1a3-992bf6feb775','a59a5d5f-749d-409a-8202-6ff773d80755'].map(F)},
+{id:'fc191376939',src:'Fotocasa',url:FC('benalmadena/aire-acondicionado-parking-terraza-zona-comunitaria-amueblado-television-internet-piscina',191376939),area:'El Higuerón',type:'Parhus',price:2900,beds:4,baths:3,m2:150,fit:'ok',period:'Långtid',
+ title:'Parhus med egen pool i Reserva Higuerón',chips:['4 sovrum','Privat pool','Terrass 50 m²','Parkering','Möblerad'],
+ desc:'Ljust parhus för långtidsuthyrning, på Benalmádena-sidan av Higuerón.',
+ imgs:['fad9a86d-c349-4b5b-98a7-219c35a78dcc','c285870e-9f85-4e72-aee0-41a354d185a6','cd716c2d-3f8a-4e80-b0f2-f1d36872f439','88700a9c-8c12-4bd4-9bbb-53717e2801a4','b123d31e-69a8-4e61-90a1-31466394b564','9c831de2-f96a-40bd-a27a-a56a58b1a745','eac08bd2-e94c-43cc-8993-084734b42fb3','e7fc8345-649c-4613-8b8d-454c731b1ac8'].map(F)},
+{id:'fc188304309',src:'Fotocasa',url:FC('fuengirola/aire-acondicionado-ascensor-amueblado',188304309),area:'Los Boliches',type:'Lägenhet',price:1390,beds:3,baths:2,m2:83,fit:'ok',period:'Långtid',
+ title:'Ljus lägenhet med inglasad terrass',chips:['Delvis havsutsikt','300 m till stranden','Möblerad','Helst inga husdjur'],
+ desc:'Calle Villanueva Trabuco. Mercadona och restauranger finns nära. Du behöver visa att du har ekonomin.',
+ imgs:['67b02525-73af-4e6f-b16b-21caf13c72b9','6748dd13-6dd8-4020-9793-efc4b8ad6623','9e4071d3-f5cc-455b-b45b-96bc94c7c1c4','16a2a939-c506-490c-bf7b-db3d30d06ebd'].map(F)},
+{id:'fc191300588',src:'Fotocasa',url:FC('fuengirola/aire-acondicionado-calefaccion-ascensor-amueblado-television',191300588),area:'Los Boliches',type:'Lägenhet',price:1600,beds:3,baths:1,m2:150,fit:'ok',period:'Långtid',
+ title:'150 m² på Calle Jaén',chips:['Möblerad','Luftkonditionering','Hiss'],
+ desc:'Fullt utrustad och redo att flytta in i, nära Playa de los Boliches.',
+ imgs:['1055b761-c592-42d7-bdc3-b95849ec27f2','44098409-a92f-47d5-9990-1593852e9eb9','50fc7330-af50-4883-84b5-33b37ebf179b','f3cfcb96-5514-40c8-bebb-110abba82ccd','8643f8f0-bf04-4b23-b9a5-0884ed192973','7afcb35d-706c-4a19-8011-e9d572b1694c','d9741ee4-60e8-40b5-99cd-a2b231692a9e','8b6b0518-26bf-4eef-923c-7649597bc489'].map(F)},
+{id:'fc188120956',src:'Fotocasa',url:FC('fuengirola/aire-acondicionado-parking-ascensor-amueblado-piscina',188120956),area:'Los Boliches',type:'Lägenhet',price:1200,beds:3,baths:2,m2:110,fit:'ok',period:'1 sep – 30 jun',
+ title:'Tre dubbelrum, pool i grönskan',chips:['Pool','Parkering','Möblerad'],
+ desc:'Rymlig lägenhet med terrass. Huset ligger i ett område med mycket träd.',
+ imgs:['25bb9c0c-653d-4c86-9db9-f7311c811558','70f59c19-729d-4023-98bf-c0983c0dfa0f','fbeabac2-496c-4194-8777-e2ed7b106129','ccf1f3a3-b4df-443a-878a-11aaae8f05b4','c9bcb838-c23d-4a16-8fd4-feae508bb5be','daf1d142-04ef-485c-be16-db25b5934b0f','e3f91a13-5371-41b7-a964-282008d1c867','e791cafd-e663-403a-b95e-c4db1151396e'].map(F)},
+{id:'fc185063849',src:'Fotocasa',url:FC('fuengirola/aire-acondicionado-calefaccion-parking-ascensor-patio-amueblado',185063849),area:'Los Boliches',type:'Lägenhet',price:1100,beds:3,baths:1,m2:85,fit:'check',period:'Dec – 30 jun 2027',
+ title:'Bottenplan med parkering',chips:['Parkering','Luftkonditionering','Terrass mot sydväst'],
+ desc:'Avgifter för samfällighet, IBI och sophämtning ingår. Vatten och el betalar du själv.',
+ imgs:['2ad5bbd3-3c53-4b38-b187-204dc1fb4c4d','e9719440-e2ab-4a53-a43f-e77131752971','3c3ea0c6-5683-4c56-99ee-8642ac54efd9','cc2b7888-aa2b-402e-b9b7-9f65b43690f0','6ba173fd-77bb-46bc-9ae7-791dcb1ef464','c17efea6-61ee-4a59-8292-08807be28c86','b2716aa5-9000-4ab4-a4f1-afcd2da2fdb8','c7d6ee11-3cb6-47c2-a2e6-ea14574ca68e'].map(F)},
+{id:'fc184393081',src:'Fotocasa',url:FC('fuengirola/aire-acondicionado-calefaccion-parking-terraza-ascensor-amueblado',184393081),area:'Los Boliches',type:'Lägenhet',price:1200,beds:3,baths:1,m2:90,fit:'check',period:'Nov – 30 jun',
+ title:'Aldrig uthyrd – sjätte våningen',chips:['Delvis havsutsikt','Parkering','Möblerad'],
+ desc:'Kvalitetsmöbler och stort kök. Samfällighetsavgiften ingår i hyran.',
+ imgs:['d0b6693f-4cea-47f1-b381-60349cb63423','62d38f87-8f24-4725-8827-1d5e52c366e7','a9a220f6-5cd9-49c4-b3bf-207221170176','7c002590-9886-484f-be81-7047060fbcf7','e75df71f-99dc-4eb6-b4cd-3e7c7ac14409','96fe2c82-bdaa-428d-affb-10e11c74e98c','a4dd805f-ec2b-46fc-8e21-859197912a66','4db115c7-5400-48a7-89c1-799d549a47fe'].map(F)},
+{id:'fc190769563',src:'Fotocasa',url:FC('fuengirola/aire-acondicionado-calefaccion-terraza-ascensor-amueblado',190769563),area:'Los Boliches',type:'Lägenhet',price:1500,beds:3,baths:2,m2:100,fit:'check',period:'Tillfällig uthyrning – fråga',
+ title:'Första raden, söderläge',chips:['Havsutsikt','Söderläge','Hiss','Möblerad'],
+ desc:'Tre dubbelrum och två moderna badrum, med skolor och sporthallar nära.',
+ imgs:['64e5b985-5601-4089-9611-6617b8faa161','cd871cd3-3dbc-4fe6-8f56-c7eccaecc6f5','e4975b88-1d1d-4c78-abeb-add40a6098a3','afddc6e5-01ed-4a28-9ca5-f0a13c4b1911','4ed89143-ec26-44de-8e89-21a94cd68461','647c71c2-5d26-42bc-8b5f-08ab0b63b7c0','091e548e-6120-4e02-99ad-f7d071e757e0','bccfd24d-6957-47dd-9c77-50b4d34447e7'].map(F)},
+{id:'fc188589051',src:'Fotocasa',url:FC('fuengirola/aire-acondicionado-ascensor-piscina-amueblado',188589051),area:'Los Boliches',type:'Takvåning',price:1900,beds:3,baths:2,m2:154,fit:'check',period:'Tillfällig, från 1 nov 2026',
+ title:'Rymlig takvåning nära stranden',chips:['154 m²','Pool','Möblerad'],
+ desc:'Avenida Jesús Cautivo 46 i Playa de los Boliches.',
+ imgs:['70446593-e625-4f5e-aa3d-fe27f734d7ce','de3a7239-0288-4bc8-a5cb-11fd82c9d92f','4163c43b-b9df-4532-956e-4533ce8baed6','7b2ff792-1480-4860-ab21-a88dd798c6ee','101f6a25-39b2-49ba-aaa0-99ae8dd9514b','2f0329cc-608e-4240-ae0d-defcd6c92266','f4c52b80-a6f0-4467-841a-65c77da91cdf','07ff7998-488e-41f9-b42a-814bf0726c0b'].map(F)},
+{id:'fc179121172',src:'Fotocasa',url:FC('fuengirola/aire-acondicionado-calefaccion-jardin-terraza-zona-comunitaria-ascensor-piscina-amueblado-television-internet-piscina',179121172),area:'Los Boliches',type:'Lägenhet',price:1600,beds:3,baths:2,m2:168,fit:'check',period:'Vintersäsong',
+ title:'168 m² med 50 m² havsterrass',chips:['Havsutsikt','Stor pool','Tennisbana','Trädgård'],
+ desc:'Första raden i en av Fuengirolas finaste bostadsområden. Tåg och buss finns nära.',
+ imgs:['d29c6f23-e2da-40fa-aac2-f67a1d4f3227','be2a2149-eafa-4f51-ba13-6a86ce6a8486','97259c46-bea4-45bb-ad15-58deec96b1ef','daf99b11-8e5e-4282-aa50-016da449934c','0a80b618-fa1d-4497-8823-98c5b811c8a6','2f981414-b398-45b4-a029-ea2dc30aecaf','b38b2282-201d-4760-ac90-aacf8cb23b49','974cdc6d-153f-40cf-a781-95f70b7d3419'].map(F)},
+{id:'fc190890255',src:'Fotocasa',url:FC('fuengirola/aire-acondicionado-ascensor-amueblado',190890255),area:'Los Boliches',type:'Lägenhet',price:1000,beds:3,baths:1,m2:113,fit:'check',period:'Okt 2026 – maj 2027',
+ title:'Billig vintersäsong nära tåget',chips:['Hiss','Morgonsol','Möblerad'],
+ desc:'Fem minuters promenad till strandpromenaden. Du behöver visa att du har ekonomin.',
+ imgs:['6aac2885-3dcd-407e-932e-81f62f5d6f34','708c1358-50a6-4ee2-a726-ecbab768f18a','a8f9c08f-4eb0-45c1-8e7e-44ed772b64e4','0ea76746-5e41-41c8-8861-9283d9627a79','4d3e9b83-b811-4b47-a433-27b66ded8a24','3167bce3-576b-466c-aeb9-081fe9cf4328','a1b7bb31-7997-4a79-bdff-229e6dce9198','aa0484fc-d583-4b52-8a86-d1123813db43'].map(F)},
+{id:'fc191211475',src:'Fotocasa',url:FC('fuengirola/terraza-ascensor-amueblado',191211475),area:'Los Boliches',type:'Lägenhet',price:1000,beds:3,baths:1,m2:82,fit:'check',period:'Nu – juni',
+ title:'Hög våning med fri utsikt',chips:['Terrass','Hiss','Möblerad'],
+ desc:'Två dubbelrum och ett enkelrum. Terrassen vetter mot sydväst.',
+ imgs:['eae3d1c5-4bb7-45bd-99ba-715e1cbe5a98','a5b6d348-c1c1-4c67-8d81-65e6b1cdc375','f2cf5708-5dc2-4ae4-a184-9d578ca61042','33698da5-9822-4d01-a773-7b9d95317d0d','04bf2f5e-4af9-4a5d-8812-3de80d79b8b8','9a5b4e36-d596-4229-8452-e2835b7a0b33','00495d7f-e69a-46b0-8af8-1ac43789ae24','fe0e5504-3c62-4a8c-adb2-28f9d9441bb6'].map(F)}
+];
+
+// [läsår 2026/27, läsår sep 2027–jun 2028]
+const Y={ts9741706:['ja','trolig'],ts10214331:['ja','fråga'],ts10102757:['ja','nej'],ts9906863:['ja','trolig'],ts9929574:['ja','fråga'],ts10109790:['ja','fråga'],ts6886563:['ja','trolig'],ts6886547:['ja','trolig'],ts8624224:['ja','fråga'],
+el7172677:['delvis','nej'],el7157729:['ja','nej'],el7162417:['fråga','fråga'],el7129017:['fråga','fråga'],el7167044:['delvis','fråga'],el6894872:['fråga','fråga'],
+fc190670981:['ja','nej'],fc191536805:['ja','nej'],fc191137213:['fråga','fråga'],fc191351004:['ja','delvis'],fc178909863:['ja','trolig'],fc187876477:['ja','trolig'],fc190963142:['ja','nej'],fc191509240:['fråga','fråga'],fc190285630:['fråga','fråga'],
+fc190708270:['ja','nej'],fc191322912:['ja','nej'],fc190173621:['ja','nej'],fc190568049:['ja','nej'],fc191376939:['ja','nej'],fc188304309:['ja','nej'],fc191300588:['ja','nej'],fc188120956:['ja','trolig'],fc185063849:['ja','delvis'],fc184393081:['ja','delvis'],
+fc190769563:['fråga','fråga'],fc188589051:['ja','fråga'],fc179121172:['ja','trolig'],fc190890255:['delvis','delvis'],fc191211475:['ja','fråga']};
+L.forEach(x=>{[x.y26,x.y27]=Y[x.id]});
+const B26={ja:['ok','26/27 ✓'],delvis:['check','26/27 delvis'],'fråga':['check','26/27 ?']};
+const B27={trolig:['ok','27/28 trolig'],delvis:['check','27/28 delvis'],nej:['no','27/28 nej'],'fråga':['check','27/28 ?']};
+const T27={trolig:'Hyrs ut säsongsvis varje år sep–jun. Fråga redan nu om 2027/28.',delvis:'Säsongen brukar vara kortare än sep–jun. Fråga om förlängning.',nej:'Långtidsuthyrning som hyrs ut nu, så den är troligen upptagen 2027/28. Bra som referens för pris och område.','fråga':'Oklart. Fråga hyresvärden om 2027/28.'};
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const eur=n=>n.toLocaleString('sv-SE')+' €';
+const store={get(k,d){try{const v=localStorage.getItem('hs_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('hs_'+k,JSON.stringify(v))}catch(e){}}};
+
+const AREAS=[...new Set(L.map(x=>x.area))];
+const TYPES=[...new Set(L.map(x=>x.type))];
+let S=store.get('state',null)||{seen:{},liked:[],hist:[],f:{max:4000,beds:3,fit:'all',areas:AREAS,types:TYPES}};
+S.f.areas=S.f.areas.filter(a=>AREAS.includes(a));if(!S.f.areas.length)S.f.areas=AREAS;
+const save=()=>store.set('state',S);
+
+// delad favoritlänk: ?fav=id,id
+const shared=(new URLSearchParams(location.search).get('fav')||'').split(',').filter(id=>L.some(x=>x.id===id));
+
+const pass=x=>x.price<=S.f.max&&x.beds>=S.f.beds&&(S.f.fit==='all'||(S.f.fit==='y26'&&x.y26==='ja')||(S.f.fit==='y27'&&x.y27==='trolig')||(S.f.fit==='ok'&&x.fit==='ok'))&&S.f.areas.includes(x.area)&&S.f.types.includes(x.type);
+const queue=()=>L.filter(x=>pass(x)&&!S.seen[x.id]);
+
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),1800)}
+
+function cardHTML(x,back){
+  return `<article class="card${back?' back':''}" data-id="${x.id}">
+  <div class="photo"><img alt="${esc(x.title)}" src="${x.imgs[0]}" loading="eager" referrerpolicy="no-referrer">
+    <div class="bars">${x.imgs.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div>
+    <button class="zone l" aria-label="Föregående bild"></button><button class="zone r" aria-label="Nästa bild"></button>
+    <span class="badges"><span class="badge ${B26[x.y26][0]}">${B26[x.y26][1]}</span><span class="badge ${B27[x.y27][0]}">${B27[x.y27][1]}</span></span>
+    <span class="src">${esc(x.src)}</span>
+    <span class="stamp y">SPARA</span><span class="stamp n">NEJ</span></div>
+  <div class="info">
+    <div class="price">${eur(x.price)}<span> /mån</span></div>
+    <div class="title">${esc(x.title)}</div>
+    <div class="facts"><span><b>${x.beds}</b> sovrum</span><span><b>${x.baths}</b> bad</span><span><b>${x.m2}</b> m²</span><span>${esc(x.type)} · ${esc(x.area)}</span></div>
+    <p class="period ${x.fit}">Period i annonsen: ${esc(x.period)}</p><p class="period ${B27[x.y27][0]}"><b>Sep 2027 – jun 2028:</b> ${T27[x.y27]}</p>
+    <div class="chips">${x.chips.map(c=>`<span>${esc(c)}</span>`).join('')}</div>
+    <p class="desc">${esc(x.desc)}</p>
+    <a class="open" href="${x.url}" target="_blank" rel="noopener noreferrer">Öppna annonsen på ${esc(x.src)} →</a>
+  </div></article>`;
+}
+
+function render(){
+  const q=queue(),deck=$('#deck');
+  $('#nSaved').textContent=S.liked.length?S.liked.length:'';
+  const total=L.filter(pass).length;
+  $('#sub').textContent=q.length?`${total-q.length+1} av ${total} · max ${eur(S.f.max)} · ${S.f.beds}+ sovrum`:`${total} bostäder matchar dina filter`;
+  if(!q.length){deck.innerHTML=`<div class="empty"><div><h2>Slut på bostäder</h2><p>Du har gått igenom alla som matchar. Kolla <b>Sparade</b>, ändra filtret eller börja om.</p></div></div>`;return}
+  deck.innerHTML=(q[1]?cardHTML(q[1],true):'')+cardHTML(q[0]);
+  if(q[1])q[1].imgs.slice(0,2).forEach(u=>{const i=new Image();i.referrerPolicy='no-referrer';i.src=u});
+  bindCard(deck.lastElementChild,q[0]);
+}
+
+function bindCard(el,x){
+  let i=0;const img=el.querySelector('img'),bars=el.querySelectorAll('.bars i');
+  const show=n=>{i=(n+x.imgs.length)%x.imgs.length;img.src=x.imgs[i];bars.forEach((b,k)=>b.classList.toggle('on',k<=i))};
+  img.onerror=()=>{img.style.visibility='hidden'};img.onload=()=>{img.style.visibility=''};
+  el.querySelector('.zone.l').onclick=e=>{e.stopPropagation();show(i-1)};
+  el.querySelector('.zone.r').onclick=e=>{e.stopPropagation();show(i+1)};
+  let sx=0,sy=0,dx=0,drag=false,moved=false;
+  const sy_=el.querySelector('.stamp.y'),sn=el.querySelector('.stamp.n');
+  el.addEventListener('pointerdown',e=>{if(e.target.closest('a,.info'))return;drag=true;moved=false;sx=e.clientX;sy=e.clientY;dx=0;el.style.transition='none'});
+  el.addEventListener('pointermove',e=>{if(!drag)return;dx=e.clientX-sx;const dy=e.clientY-sy;if(Math.abs(dx)>8){moved=true;el.setPointerCapture(e.pointerId)}
+    if(!moved)return;el.style.transform=`translate(${dx}px,${dy*.2}px) rotate(${dx/18}deg)`;sy_.style.opacity=Math.max(0,dx/120);sn.style.opacity=Math.max(0,-dx/120)});
+  const end=()=>{if(!drag)return;drag=false;el.style.transition='transform .25s ease';
+    if(dx>110)decide(true);else if(dx<-110)decide(false);else{el.style.transform='';sy_.style.opacity=0;sn.style.opacity=0}};
+  el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);
+  el.addEventListener('click',e=>{if(moved){e.preventDefault();e.stopPropagation()}},true);
+}
+
+function decide(like){
+  const q=queue();if(!q.length)return;const x=q[0];const el=$('#deck').lastElementChild;
+  el.style.transition='transform .3s ease';el.style.transform=`translate(${like?'130%':'-130%'},20px) rotate(${like?18:-18}deg)`;
+  S.seen[x.id]=like?'y':'n';if(like&&!S.liked.includes(x.id))S.liked.push(x.id);S.hist.push(x.id);save();
+  if(like)toast('Sparad ♥');
+  setTimeout(render,230);
+}
+function undo(){const id=S.hist.pop();if(!id)return toast('Inget att ångra');delete S.seen[id];S.liked=S.liked.filter(v=>v!==id);save();render()}
+
+function renderSaved(){
+  const note=$('#sharedNote');
+  if(shared.length){note.hidden=false;note.textContent=`Du öppnade en delad länk med ${shared.length} favoriter. De märkta med ★ kommer från länken.`}
+  const ids=[...new Set([...S.liked,...shared])];
+  $('#list').innerHTML=ids.length?ids.map(id=>{const x=L.find(v=>v.id===id);const mine=S.liked.includes(id);
+    return `<div class="row"><img src="${x.imgs[0]}" alt="" referrerpolicy="no-referrer"><div><a class="t" href="${x.url}" target="_blank" rel="noopener noreferrer">${esc(x.title)}</a>
+    <div class="s">${eur(x.price)} · ${x.beds} sov · ${x.m2} m² · ${esc(x.area)}${mine?'':' · ★ delad'}</div><div class="s">${esc(x.period)} · ${B27[x.y27][1]}</div></div>
+    ${mine?`<button data-rm="${id}" aria-label="Ta bort">×</button>`:'<span></span>'}</div>`}).join('')
+   :`<div class="empty"><div><h2>Inga sparade än</h2><p>Swipa höger eller tryck på hjärtat för att spara en bostad.</p></div></div>`;
+}
+
+function renderFilter(){
+  $('#fMax').value=S.f.max;$('#fMaxV').textContent=eur(S.f.max);
+  document.querySelectorAll('input[name=beds]').forEach(r=>r.checked=+r.value===S.f.beds);
+  document.querySelectorAll('input[name=fit]').forEach(r=>r.checked=r.value===S.f.fit);
+  $('#fAreas').innerHTML=AREAS.map(a=>`<label><input type="checkbox" data-a="${esc(a)}" ${S.f.areas.includes(a)?'checked':''}>${esc(a)}</label>`).join('');
+  $('#fTypes').innerHTML=TYPES.map(a=>`<label><input type="checkbox" data-t="${esc(a)}" ${S.f.types.includes(a)?'checked':''}>${esc(a)}</label>`).join('');
+}
+
+function tab(name){
+  ['Swipe','Saved','Filter'].forEach(n=>{$('#v'+n).hidden=n!==name;$('#t'+n).setAttribute('aria-pressed',n===name)});
+  if(name==='Saved')renderSaved();if(name==='Filter')renderFilter();if(name==='Swipe')render();
+}
+
+async function copy(t,msg){try{await navigator.clipboard.writeText(t);toast(msg)}catch(e){toast('Kunde inte kopiera')}}
+
+$('#tSwipe').onclick=()=>tab('Swipe');$('#tSaved').onclick=()=>tab('Saved');$('#tFilter').onclick=()=>tab('Filter');
+$('#bYes').onclick=()=>decide(true);$('#bNo').onclick=()=>decide(false);$('#bUndo').onclick=undo;
+$('#bOpen').onclick=()=>{const x=queue()[0];if(x)window.open(x.url,'_blank','noopener')};
+document.addEventListener('keydown',e=>{if($('#vSwipe').hidden)return;if(e.key==='ArrowRight')decide(true);if(e.key==='ArrowLeft')decide(false);if(e.key==='Backspace')undo()});
+$('#list').onclick=e=>{const id=e.target.dataset.rm;if(!id)return;S.liked=S.liked.filter(v=>v!==id);save();renderSaved();render()};
+$('#bShare').onclick=()=>{if(!S.liked.length)return toast('Spara något först');copy(location.origin+location.pathname+'?fav='+S.liked.join(','),'Länk kopierad – skicka till familjen')};
+$('#bCopy').onclick=()=>{const t=S.liked.map(id=>{const x=L.find(v=>v.id===id);return `${x.title} – ${eur(x.price)}/mån, ${x.beds} sov, ${x.area}\n${x.url}`}).join('\n\n');if(!t)return toast('Inga sparade');copy(t,'Listan kopierad')};
+$('#bReset').onclick=()=>{S.seen={};S.hist=[];save();toast('Alla bostäder visas igen');tab('Swipe')};
+$('#ff').addEventListener('input',e=>{const t=e.target;
+  if(t.id==='fMax'){S.f.max=+t.value;$('#fMaxV').textContent=eur(S.f.max)}
+  if(t.name==='beds')S.f.beds=+t.value;if(t.name==='fit')S.f.fit=t.value;
+  if(t.dataset.a){S.f.areas=[...document.querySelectorAll('[data-a]:checked')].map(c=>c.dataset.a)}
+  if(t.dataset.t){S.f.types=[...document.querySelectorAll('[data-t]:checked')].map(c=>c.dataset.t)}
+  save();$('#sub').textContent=`${L.filter(pass).length} bostäder matchar`});
+$('#ff').addEventListener('submit',e=>e.preventDefault());
+
+render();
+if(shared.length)tab('Saved');
+}
+</script>
+</body>
+</html>
